@@ -1,5 +1,7 @@
 package repository;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import model.entity.Task;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -8,21 +10,47 @@ import jakarta.persistence.EntityManager;
 
 @ApplicationScoped
 public class TaskRepository {
-    private final EntityManager entit`yManager;
+    private final EntityManager entityManager;
 
     @Inject
-    public TaskRepository(EntityManager entityManager){
+    public TaskRepository(EntityManager entityManager) {
         this.entityManager = entityManager;
     }
 
-    public Optional<Task> findById(Long id){
+    public Optional<Task> findById(Long id) {
         return Optional.ofNullable(entityManager.find(Task.class, id));
     }
 
+    public List<Task> findAll() {
+        return entityManager
+            .createQuery("select t from Task t order by t.id", Task.class)
+            .getResultList();
+    }
 
+    public void create(Task task) {
+        Objects.requireNonNull(task, "task must not be null!");
+        entityManager.persist(task);
+    }
 
-    public Optional<Task> findAll(List<Task>){
-        return Optional.ofNullable(entityManager.)
+    public void createAll(List<Task> tasks) {
+        Objects.requireNonNull(tasks, "tasks must not be null!");
+        for (Task task : tasks) {
+            create(task);
+        }
+    }
+
+    public void deleteById(Long id) {
+        findById(id).ifPresent(entityManager::remove);
+    }
+
+    public void deleteAllById(List<Long> ids) {
+        Objects.requireNonNull(ids, "ids must not be null!");
+        if (ids.isEmpty()) return;
+
+        entityManager
+            .createQuery("delete from Task t where t.id in :ids")
+            .setParameter("ids", ids)
+            .executeUpdate();
     }
 
 }
