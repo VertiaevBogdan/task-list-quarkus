@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.Builder;
 
 import java.time.Instant;
+import java.time.LocalDate;
 
 @Entity
 @Table(name="TASKS")
@@ -40,10 +41,15 @@ public class Task {
     @Column(name = "UPDATED_AT", nullable = true)
     private Instant updatedAt;
 
+    @Setter
+    @Column(name = "DUE_DATE")
+    private LocalDate dueDate;
+
     @Builder
-    public Task(String title, String text, boolean status){
+    public Task(String title, String text, boolean status, LocalDate dueDate){
         this.title = title;
         this.text = text;
         this.status = status;
+        this.dueDate = dueDate;
     }
 }
