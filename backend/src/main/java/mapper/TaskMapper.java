@@ -14,7 +14,8 @@ public final class TaskMapper {
                 task.getTitle(),
                 task.getText(),
                 task.isStatus(),
-                task.getCreatedAt()
+                task.getCreatedAt(),
+                task.getDueDate()
         );
     }
 
@@ -23,6 +24,7 @@ public final class TaskMapper {
                 .title(request.title())
                 .text(request.text())
                 .status(false)
+                .dueDate(request.dueDate())
                 .build();
     }
 }
