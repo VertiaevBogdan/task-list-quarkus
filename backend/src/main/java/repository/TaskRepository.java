@@ -3,6 +3,8 @@ package repository;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+
+import exception.TaskNotFoundException;
 import model.entity.Task;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -39,8 +41,8 @@ public class TaskRepository {
         }
     }
 
-    public void deleteById(Long id) {
-        findById(id).ifPresent(entityManager::remove);
+    public void delete(Task task) {
+        entityManager.remove(task);
     }
 
     public void deleteAllById(List<Long> ids) {

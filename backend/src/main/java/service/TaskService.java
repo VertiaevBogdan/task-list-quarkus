@@ -2,6 +2,7 @@ package service;
 
 import dto.request.TaskRequest;
 import dto.response.TaskResponse;
+import exception.TaskNotFoundException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -25,6 +26,14 @@ public class TaskService {
     public Optional<TaskResponse> getTaskById(Long id) {
         Optional<Task> task = taskRepository.findById(id);
         return task.map(TaskMapper::toResponse);
+    }
+
+    private Task findTaskOrThrow(Long id) {
+        return taskRepository.findById(id).orElseThrow(() -> new TaskNotFoundException(id));
+    }
+
+    public void deleteTaskById(Long id) {
+        taskRepository.delete(findTaskOrThrow(id));
     }
 
     public List<TaskResponse> getAllTasks() {

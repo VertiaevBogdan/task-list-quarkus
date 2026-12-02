@@ -38,4 +38,10 @@ public class TaskResource {
     public TaskResponse createTask(@Valid @NotNull TaskRequest request) {
         return taskService.createTask(request);
     }
+
+    @DELETE
+    @Path("/{id}")
+    public void deleteTaskById(@PathParam("id") Long id) {
+        taskService.deleteTaskById(id);
+    }
 }
