@@ -11,8 +11,14 @@ import model.entity.Task;
 import repository.TaskRepository;
 
 import java.util.List;
-import java.util.Optional;
 
+/**
+ * Бизнес-операции над задачами. Принимает и возвращает DTO.
+ *
+ * <p>Каждый публичный метод выполняется в своей транзакции ({@link Transactional} на классе),
+ * включая чтение. Изменения managed-сущностей сохраняются при коммите через dirty checking,
+ * явный вызов сохранения не нужен.
+ */
 @Transactional
 @ApplicationScoped
 public class TaskService {
@@ -23,28 +29,61 @@ public class TaskService {
         this.taskRepository = taskRepository;
     }
 
+    /**
+     * @param id идентификатор задачи
+     * @return найденная задача
+     * @throws TaskNotFoundException если задачи с таким {@code id} нет
+     */
     public TaskResponse getTaskById(Long id) {
         Task task = findTaskOrThrow(id);
         return TaskMapper.toResponse(task);
     }
 
+    /**
+     * Единая точка правила «нет задачи — ошибка» для всех операций по {@code id}.
+     *
+     * @throws TaskNotFoundException если задачи с таким {@code id} нет
+     */
     private Task findTaskOrThrow(Long id) {
         return taskRepository.findById(id).orElseThrow(() -> new TaskNotFoundException(id));
     }
 
+    /**
+     * Удаляет задачу.
+     *
+     * @param id идентификатор задачи
+     * @throws TaskNotFoundException если задачи с таким {@code id} нет
+     */
     public void deleteTaskById(Long id) {
         taskRepository.delete(findTaskOrThrow(id));
     }
 
+    /**
+     * Удаляет задачи по списку идентификаторов через persistence context:
+     * один {@code SELECT} на загрузку и по одному {@code DELETE} на каждую найденную задачу.
+     * Несуществующие id молча пропускаются; пустой список — no-op.
+     *
+     * @param ids идентификаторы задач; не {@code null}
+     * @throws NullPointerException если {@code ids} равен {@code null}
+     */
     public void deleteAllById(List<Long> ids) {
         List<Task> tasks = taskRepository.findAllById(ids);
         tasks.forEach(taskRepository::delete);
     }
 
+    /**
+     * @return все задачи, отсортированные по {@code id} по возрастанию
+     */
     public List<TaskResponse> getAllTasks() {
         return taskRepository.findAll().stream().map(TaskMapper::toResponse).toList();
     }
 
+    /**
+     * Создаёт новую невыполненную задачу.
+     *
+     * @param request данные новой задачи; должны быть провалидированы вызывающим кодом
+     * @return созданная задача с заполненными {@code id} и {@code createdAt}
+     */
     public TaskResponse createTask(TaskRequest request) {
         Task task = TaskMapper.toEntity(request);
         taskRepository.create(task);
