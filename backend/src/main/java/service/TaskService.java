@@ -23,9 +23,9 @@ public class TaskService {
         this.taskRepository = taskRepository;
     }
 
-    public Optional<TaskResponse> getTaskById(Long id) {
-        Optional<Task> task = taskRepository.findById(id);
-        return task.map(TaskMapper::toResponse);
+    public TaskResponse getTaskById(Long id) {
+        Task task = findTaskOrThrow(id);
+        return TaskMapper.toResponse(task);
     }
 
     private Task findTaskOrThrow(Long id) {

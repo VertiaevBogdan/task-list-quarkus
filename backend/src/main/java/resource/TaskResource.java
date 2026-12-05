@@ -31,7 +31,7 @@ public class TaskResource {
     @GET
     @Path("/{id}")
     public TaskResponse getTaskById(@PathParam("id") Long id) {
-        return taskService.getTaskById(id).orElseThrow(NotFoundException::new);
+        return taskService.getTaskById(id);
     }
 
     @POST
