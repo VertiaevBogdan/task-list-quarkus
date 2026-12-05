@@ -89,4 +89,25 @@ public class TaskService {
         taskRepository.create(task);
         return TaskMapper.toResponse(task);
     }
+
+    /**
+     * Переключает статус задачи на противоположный (выполнена ↔ не выполнена).
+     *
+     * <p>Явного сохранения нет: задача managed, и UPDATE выполняется при коммите
+     * через dirty checking. Поэтому {@code updatedAt} в БД обновится уже после
+     * формирования ответа.
+     *
+     * <p>Ограничение: операция «прочитать — инвертировать — записать» не защищена
+     * от параллельных вызовов. Два одновременных переключения могут дать lost update
+     * (итоговый статус изменится один раз вместо двух).
+     *
+     * @param id идентификатор задачи
+     * @return задача с новым статусом
+     * @throws TaskNotFoundException если задачи с таким {@code id} нет
+     */
+    public TaskResponse switchTaskStatus(Long id) {
+        Task task = findTaskOrThrow(id);
+        task.setStatus(!task.isStatus());
+        return TaskMapper.toResponse(task);
+    }
 }

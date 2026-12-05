@@ -7,6 +7,7 @@ import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.*;
+import model.entity.Task;
 import service.TaskService;
 
 import java.util.List;
@@ -89,7 +90,22 @@ public class TaskResource {
      * @param request идентификаторы удаляемых задач
      */
     @DELETE
-    public void deleteAllById(@NotNull TaskIdsRequest request) {
+    public void deleteAllById(@Valid @NotNull TaskIdsRequest request) {
         taskService.deleteAllById(request.taskIds());
+    }
+
+    /**
+     * {@code PATCH /api/tasks/{id}/status}, без тела.
+     *
+     * <p>Переключает статус задачи на противоположный. Повторный вызов возвращает
+     * исходный статус, поэтому операция не идемпотентна.
+     *
+     * @param id идентификатор задачи
+     * @return 200 и задача с новым статусом; 404, если задачи нет
+     */
+    @PATCH
+    @Path("/{id}/status")
+    public TaskResponse switchTaskStatus(@PathParam("id") Long id) {
+        return taskService.switchTaskStatus(id);
     }
 }
