@@ -1,6 +1,7 @@
 package service;
 
 import dto.request.TaskRequest;
+import dto.request.UpdateTaskRequest;
 import dto.response.TaskResponse;
 import exception.TaskNotFoundException;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -109,5 +110,47 @@ public class TaskService {
         Task task = findTaskOrThrow(id);
         task.setStatus(!task.isStatus());
         return TaskMapper.toResponse(task);
+    }
+
+    /**
+     * Частично обновляет задачу: меняются только поля, переданные не {@code null}.
+     * UPDATE выполняется при коммите через dirty checking.
+     *
+     * @param id      идентификатор задачи
+     * @param request новые значения полей; не {@code null}, должен быть провалидирован
+     *                вызывающим кодом
+     * @return обновлённая задача
+     * @throws TaskNotFoundException если задачи с таким {@code id} нет
+     */
+    public TaskResponse editTask(Long id, UpdateTaskRequest request) {
+        Task task = findTaskOrThrow(id);
+        if (request.title() != null) {
+            task.setTitle(request.title());
+        }
+        if (request.text() != null) {
+            task.setText(request.text());
+        }
+        if (request.dueDate() != null) {
+            task.setDueDate(request.dueDate());
+        }
+        return TaskMapper.toResponse(task);
+    }
+
+    /**
+     * Отмечает задачи выполненными ({@code status = true}). Статус не переключается:
+     * уже выполненные задачи остаются выполненными.
+     *
+     * <p>Задачи загружаются одним запросом; UPDATE выполняется при коммите через
+     * dirty checking и только для задач, у которых статус действительно изменился.
+     *
+     * @param ids идентификаторы задач; не {@code null}
+     * @return найденные задачи с новым статусом, отсортированные по {@code id};
+     *         несуществующие id пропускаются, поэтому задач может быть меньше, чем id
+     * @throws NullPointerException если {@code ids} равен {@code null}
+     */
+    public List<TaskResponse> markAllAsDoneById(List<Long> ids) {
+        List<Task> tasks = taskRepository.findAllById(ids);
+        tasks.forEach(task -> task.setStatus(true));
+        return tasks.stream().map(TaskMapper::toResponse).toList();
     }
 }

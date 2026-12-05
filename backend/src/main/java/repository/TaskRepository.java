@@ -51,7 +51,7 @@ public class TaskRepository {
      * Найденные задачи становятся managed в текущем persistence context.
      *
      * @param ids идентификаторы задач; не {@code null}
-     * @return найденные задачи в произвольном порядке; несуществующие id пропускаются.
+     * @return найденные задачи, отсортированные по {@code id}; несуществующие id пропускаются.
      *         Для пустого списка возвращает пустой список без запроса к БД
      * @throws NullPointerException если {@code ids} равен {@code null}
      */
@@ -60,7 +60,7 @@ public class TaskRepository {
         if (ids.isEmpty()) return List.of();
 
         return entityManager
-                .createQuery("select t from Task t where t.id in :ids", Task.class)
+                .createQuery("select t from Task t where t.id in :ids order by t.id", Task.class)
                 .setParameter("ids", ids)
                 .getResultList();
     }

@@ -2,12 +2,12 @@ package resource;
 
 import dto.request.TaskIdsRequest;
 import dto.request.TaskRequest;
+import dto.request.UpdateTaskRequest;
 import dto.response.TaskResponse;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.*;
-import model.entity.Task;
 import service.TaskService;
 
 import java.util.List;
@@ -107,5 +107,37 @@ public class TaskResource {
     @Path("/{id}/status")
     public TaskResponse switchTaskStatus(@PathParam("id") Long id) {
         return taskService.switchTaskStatus(id);
+    }
+
+    /**
+     * {@code PATCH /api/tasks/{id}}: частичное обновление задачи.
+     *
+     * <p>Меняются только переданные поля; отсутствующие или {@code null} остаются как есть.
+     * Фронт отправляет только {@code title} и {@code text}, поэтому {@code dueDate}
+     * при редактировании с фронта сохраняется.
+     *
+     * @param id      идентификатор задачи
+     * @param request новые значения полей
+     * @return 200 и обновлённая задача; 400 при нарушении валидации; 404, если задачи нет
+     */
+    @PATCH
+    @Path("/{id}")
+    public TaskResponse editTask(@PathParam("id") Long id, @Valid @NotNull UpdateTaskRequest request) {
+        return taskService.editTask(id, request);
+    }
+
+    /**
+     * {@code PATCH /api/tasks} с телом {@code {"taskIds": [...]}}: отметить задачи выполненными.
+     *
+     * <p>Идемпотентен: повторный вызов с теми же id ничего не меняет
+     * (в отличие от {@code PATCH /{id}/status}, который переключает статус).
+     *
+     * @param request идентификаторы задач
+     * @return 200 и обновлённые задачи, отсортированные по {@code id}; несуществующие
+     *         id пропускаются. 400, если тело или {@code taskIds} отсутствуют
+     */
+    @PATCH
+    public List<TaskResponse> markAllAsDoneById(@Valid @NotNull TaskIdsRequest request) {
+        return taskService.markAllAsDoneById(request.taskIds());
     }
 }
