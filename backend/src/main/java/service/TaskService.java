@@ -36,6 +36,11 @@ public class TaskService {
         taskRepository.delete(findTaskOrThrow(id));
     }
 
+    public void deleteAllById(List<Long> ids) {
+        List<Task> tasks = taskRepository.findAllById(ids);
+        tasks.forEach(taskRepository::delete);
+    }
+
     public List<TaskResponse> getAllTasks() {
         return taskRepository.findAll().stream().map(TaskMapper::toResponse).toList();
     }

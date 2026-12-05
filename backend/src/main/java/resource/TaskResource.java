@@ -1,5 +1,6 @@
 package resource;
 
+import dto.request.TaskIdsRequest;
 import dto.request.TaskRequest;
 import dto.response.TaskResponse;
 import jakarta.inject.Inject;
@@ -43,5 +44,10 @@ public class TaskResource {
     @Path("/{id}")
     public void deleteTaskById(@PathParam("id") Long id) {
         taskService.deleteTaskById(id);
+    }
+
+    @DELETE
+    public void deleteAllById(@NotNull TaskIdsRequest request) {
+        taskService.deleteAllById(request.taskIds());
     }
 }
